@@ -20,6 +20,7 @@ class Stack {
         return a.back();
     }
     int pop() {
+        // сохраняем снятую вершину
         int x = top();
         a.pop_back();
         return x;
@@ -52,6 +53,7 @@ class Queue {
     }
     void enqueue(int x) {
         auto p = new Node{x, nullptr};
+        // присоединяем узел к хвосту
         if (last)
             last->next = p;
         else
@@ -75,6 +77,7 @@ class Queue {
     }
     // разделение по позициям
     void split(Queue &odd, Queue &even) {
+        // проверяем адреса очередей
         if (this == &odd || this == &even || &odd == &even)
             throw invalid_argument("Alias");
         int i = 1;
@@ -96,6 +99,7 @@ class Deque {
         return a.empty();
     }
     void insertAt(size_t i, int x) {
+        // допустима вставка в конец
         if (i > a.size())
             throw out_of_range("Index");
         // сдвиг элементов вправо
@@ -137,6 +141,7 @@ class PriorityQueue {
     }
     // проверка порядка кучи
     static bool isHeap(const vector<int> &v) {
+        // сравниваем с родителем
         for (size_t i = 1; i < v.size(); ++i)
             if (v[(i - 1) / 2] < v[i])
                 return false;
@@ -159,6 +164,7 @@ class PriorityQueue {
     }
     int pop() {
         int x = top();
+        // последний становится корнем
         a[0] = a.back();
         a.pop_back();
         size_t i = 0;
