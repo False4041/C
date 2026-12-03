@@ -10,6 +10,7 @@ class Stack {
     bool isEmpty() const {
         return a.empty();
     }
+    // добавляем на вершину
     void push(int x) {
         a.push_back(x);
     }
@@ -33,22 +34,27 @@ class Stack {
     }
 };
 class Queue {
+    // значение и следующий узел
     struct Node {
         int value;
         Node *next;
     };
+    // адреса начала и конца
     Node *first = nullptr;
     Node *last = nullptr;
 
   public:
     Queue() = default;
+    // запрещаем копирование очереди
     Queue(const Queue &) = delete;
     Queue &operator=(const Queue &) = delete;
+    // освобождаем все узлы
     ~Queue() {
         while (!isEmpty())
             dequeue();
     }
     bool isEmpty() const {
+        // пустая очередь без головы
         return !first;
     }
     void enqueue(int x) {
@@ -71,6 +77,7 @@ class Queue {
         // сдвигаем начало очереди
         first = first->next;
         delete p;
+        // обнуляем хвост пустой очереди
         if (!first)
             last = nullptr;
         return x;
@@ -80,7 +87,9 @@ class Queue {
         // проверяем адреса очередей
         if (this == &odd || this == &even || &odd == &even)
             throw invalid_argument("Alias");
+        // позиции считаются с единицы
         int i = 1;
+        // опустошаем исходную очередь
         while (!isEmpty()) {
             int x = dequeue();
             // проверяем чётность позиции
@@ -106,6 +115,7 @@ class Deque {
         a.insert(a.begin() + i, x);
     }
     void push_front(int x) {
+        // вставка по нулевому индексу
         insertAt(0, x);
     }
     void push_back(int x) {
@@ -123,16 +133,19 @@ class Deque {
     }
     int pop_front() {
         int x = front();
+        // сдвигаем остаток влево
         a.erase(a.begin());
         return x;
     }
     int pop_back() {
+        // запоминаем число перед удалением
         int x = back();
         a.pop_back();
         return x;
     }
 };
 class PriorityQueue {
+    // дерево хранится в массиве
     vector<int> a;
 
   public:
@@ -153,6 +166,7 @@ class PriorityQueue {
         // просеивание при вставке
         while (i && a[(i - 1) / 2] < a[i]) {
             swap(a[i], a[(i - 1) / 2]);
+            // поднимаемся к родителю
             i = (i - 1) / 2;
         }
     }
@@ -170,10 +184,12 @@ class PriorityQueue {
         size_t i = 0;
         // просеивание после удаления
         while (2 * i + 1 < a.size()) {
+            // индекс левого ребёнка
             size_t j = 2 * i + 1;
             // выбираем большего ребёнка
             if (j + 1 < a.size() && a[j + 1] > a[j])
                 ++j;
+            // условие остановки спуска
             if (a[i] >= a[j])
                 break;
             swap(a[i], a[j]);
@@ -195,6 +211,7 @@ int main() {
         queue.enqueue(x);
     queue.split(odd, even);
     cout << "Odd positions:";
+    // вывод опустошает очереди
     while (!odd.isEmpty())
         cout << ' ' << odd.dequeue();
     cout << "\nEven positions:";
@@ -218,6 +235,7 @@ int main() {
     cout << "\nPriority:";
     while (!priority.isEmpty())
         cout << ' ' << priority.pop();
+    // проверяем два массива
     cout << "\nIs heap: " << PriorityQueue::isHeap({9, 7, 8, 1}) << ' '
          << PriorityQueue::isHeap({1, 9}) << '\n';
 }
