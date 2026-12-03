@@ -6,6 +6,7 @@
 
 template <class T>
 class Vector {
+    // размер и вместимость
     std::size_t length = 0;
     std::size_t space = 0;
     std::unique_ptr<T[]> data;
@@ -16,6 +17,7 @@ class Vector {
         auto newData = std::make_unique<T[]>(newSpace);
         for (std::size_t i = 0; i < length; ++i)
             newData[i] = data[i];
+        // передача владения массивом
         data = std::move(newData);
         space = newSpace;
     }
@@ -43,11 +45,13 @@ public:
     void push_back(T value) {
         if (length == space)
             grow();
+        // первая свободная ячейка
         data[length] = value;
         ++length;
     }
 
     void erase(std::size_t index) {
+        // проверка индекса удаления
         if (index >= length)
             throw std::out_of_range("Index");
         // сдвиг элементов влево
@@ -79,6 +83,7 @@ int main() {
     numbers.push_back(30);
     std::cout << "Size " << numbers.size() << ", capacity " << numbers.capacity() << '\n';
 
+    // проверяем независимость копии
     Vector<int> copy(numbers);
     copy.erase(1);
     std::cout << "Original: ";

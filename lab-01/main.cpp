@@ -7,6 +7,7 @@ class Document {
         std::string content;
 
     public:
+        // инициализация номера и текста
         Page(int pageNumber, const std::string& text) : number(pageNumber), content(text) {
             std::cout << "Page " << number << " created\n";
         }
@@ -31,10 +32,12 @@ public:
         std::cout << "Document created\n";
     }
 
+    // после тела уничтожаются страницы
     ~Document() {
         std::cout << "Document destroyed\n";
     }
 
+    // вывод обеих страниц
     void print() const {
         first.print();
         second.print();

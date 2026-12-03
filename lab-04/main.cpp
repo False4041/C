@@ -9,6 +9,7 @@ class SinglyLinkedList {
         Node* next;
     };
 
+    // адреса первого и последнего
     Node* head = nullptr;
     Node* tail = nullptr;
 
@@ -35,6 +36,7 @@ public:
     ~SinglyLinkedList() {
         while (head != nullptr) {
             Node* node = head;
+            // берём адрес до удаления
             head = head->next;
             delete node;
         }
@@ -58,6 +60,7 @@ public:
         if (empty())
             throw std::out_of_range("Empty list");
         T value = tail->value;
+        // случай одного узла
         if (head == tail) {
             delete tail;
             head = nullptr;
@@ -74,6 +77,7 @@ public:
         return value;
     }
 
+    // обход от головы
     void print() const {
         for (Node* node = head; node != nullptr; node = node->next)
             std::cout << node->value << ' ';
@@ -88,6 +92,7 @@ int main() {
     numbers.push_back(20);
     numbers.push_back(30);
 
+    // удаляем только из копии
     SinglyLinkedList<int> copy(numbers);
     std::cout << "Removed from copy: " << copy.pop_back() << '\n';
     std::cout << "Original: ";

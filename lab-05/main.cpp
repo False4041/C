@@ -16,6 +16,7 @@ class Stack {
     int top() const {
         if (isEmpty())
             throw out_of_range("Empty");
+        // вершина в конце
         return a.back();
     }
     int pop() {
@@ -65,6 +66,7 @@ class Queue {
     int dequeue() {
         int x = front();
         auto p = first;
+        // сдвигаем начало очереди
         first = first->next;
         delete p;
         if (!first)
@@ -78,6 +80,7 @@ class Queue {
         int i = 1;
         while (!isEmpty()) {
             int x = dequeue();
+            // проверяем чётность позиции
             if (i++ % 2)
                 odd.enqueue(x);
             else
@@ -151,6 +154,7 @@ class PriorityQueue {
     int top() const {
         if (isEmpty())
             throw out_of_range("Empty");
+        // максимум в корне
         return a[0];
     }
     int pop() {
@@ -161,6 +165,7 @@ class PriorityQueue {
         // просеивание после удаления
         while (2 * i + 1 < a.size()) {
             size_t j = 2 * i + 1;
+            // выбираем большего ребёнка
             if (j + 1 < a.size() && a[j + 1] > a[j])
                 ++j;
             if (a[i] >= a[j])
@@ -172,11 +177,13 @@ class PriorityQueue {
     }
 };
 int main() {
+    // поиск середины стека
     Stack stack;
     for (int x : {1, 2, 3, 4})
         stack.push(x);
     cout << "Stack middle: " << stack.getMiddle() << '\n';
 
+    // делим очередь надвое
     Queue queue, odd, even;
     for (int x : {10, 20, 30, 40, 50, 60})
         queue.enqueue(x);
@@ -188,6 +195,7 @@ int main() {
     while (!even.isEmpty())
         cout << ' ' << even.dequeue();
 
+    // вставка внутрь дека
     Deque deque;
     deque.push_back(1);
     deque.push_back(3);
@@ -197,6 +205,7 @@ int main() {
     while (!deque.isEmpty())
         cout << ' ' << deque.pop_front();
 
+    // извлечение по приоритету
     PriorityQueue priority;
     for (int x : {3, 1, 5, 2})
         priority.push(x);
