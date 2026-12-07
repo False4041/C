@@ -9,6 +9,7 @@ struct Student {
     int grade = 0;
 };
 class HashTable {
+    // состояния ячейки таблицы
     enum State { Empty, Filled, Deleted };
     struct Slot {
         int key = 0;
@@ -20,14 +21,15 @@ class HashTable {
     size_t hash(int key) const {
         auto size = static_cast<long long>(slots.size());
         auto index = key % size;
-        // handle negative keys
+        // исправляем отрицательный остаток
         return static_cast<size_t>(index < 0 ? index + size : index);
     }
-    // linear probing
+    // проверяем соседние ячейки
     size_t findIndex(int key) const {
         size_t index = hash(key);
         for (size_t i = 0; i < slots.size(); ++i) {
             const auto &slot = slots[index];
+            // пустая ячейка завершает поиск
             if (slot.state == Empty)
                 break;
             if (slot.state == Filled && slot.key == key)
@@ -44,12 +46,13 @@ class HashTable {
     }
     void put(int key, const Student &value) {
         size_t index = findIndex(key);
+        // обновляем существующую запись
         if (index != slots.size()) {
             slots[index].value = value;
             return;
         }
         index = hash(key);
-        // find reusable slot
+        // ищем свободную ячейку
         for (size_t i = 0; i < slots.size(); ++i) {
             if (slots[index].state != Filled) {
                 slots[index] = {key, value, Filled};
@@ -61,22 +64,24 @@ class HashTable {
     }
     const Student *get(int key) const {
         size_t index = findIndex(key);
+        // адрес найденной записи
         return index == slots.size() ? nullptr : &slots[index].value;
     }
     bool remove(int key) {
         size_t index = findIndex(key);
         if (index == slots.size())
             return false;
-        // mark as deleted
+        // отмечаем ячейку удалённой
         slots[index].state = Deleted;
         return true;
     }
 };
-// binary search bounds
+// поиск границы совпадений
 int bound(const vector<int> &a, int x, bool upper) {
     int l = 0, r = int(a.size());
     while (l < r) {
         int m = l + (r - l) / 2;
+        // сужаем диапазон вдвое
         if (a[m] < x || (upper && a[m] == x))
             l = m + 1;
         else
@@ -85,11 +90,12 @@ int bound(const vector<int> &a, int x, bool upper) {
     return l;
 }
 int count(const vector<int> &a, int x) {
-    // equal range length
+    // разность границ совпадений
     return bound(a, x, true) - bound(a, x, false);
 }
 int main() {
     cout << "Count: " << count({1, 2, 2, 2, 5}, 2) << ' ' << count({}, 2) << '\n';
+    // проверяем коллизии ключей
     HashTable h(3);
     h.put(1, {"Ann", 5});
     h.put(4, {"Bob", 4});
@@ -103,6 +109,7 @@ int main() {
     for (int n : {1000, 10000, 100000}) {
         vector<int> a(n);
         HashTable t(2 * n + 1);
+        // одинаковые ключи для замеров
         for (int i = 0; i < n; ++i) {
             a[i] = 2 * i;
             t.put(2 * i, {"S", i % 6});
@@ -117,6 +124,7 @@ int main() {
         for (int q = 0; q < 2 * n; ++q)
             d += t.get(q) != nullptr;
         auto end = chrono::steady_clock::now();
+        // сверяем число совпадений
         if (c != n || d != n)
             return 1;
         cout << n << ' ' << chrono::duration_cast<chrono::microseconds>(mid - start).count() << ' '

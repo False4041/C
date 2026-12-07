@@ -9,6 +9,7 @@
 #include <cmath>
 #include <stdexcept>
 using namespace std;
+// общие поля продуктов
 class Food {
   public:
     string name;
@@ -18,12 +19,14 @@ class Food {
             throw invalid_argument("Value");
     }
     virtual ~Food() = default;
+    // тип определяет потомок
     virtual string type() const = 0;
     virtual void print() const = 0;
     void row() const {
         cout << type() << ' ' << quoted(name) << ' ' << calories << ' ' << price << ' ' << weight
              << '\n';
     }
+    // сохраняем поля записи
     void save(ostream &out) const {
         out << type() << ' ' << quoted(name) << ' ' << setprecision(17) << calories << ' ' << price
             << ' ' << weight << '\n';
@@ -59,6 +62,7 @@ class Meat : public Food {
         row();
     }
 };
+// создаём продукт по типу
 unique_ptr<Food> readFood(istream &in) {
     string type, name;
     double c, p, w;
@@ -72,17 +76,20 @@ unique_ptr<Food> readFood(istream &in) {
         return make_unique<Meat>(name, c, p, w);
     throw runtime_error("Type");
 }
+// проверяем конец строки
 void endLine(istream &in) {
     in >> ws;
     if (!in.eof())
         throw runtime_error("Extra input");
 }
 int main() {
+    // общий список продуктов
     vector<unique_ptr<Food>> foods;
     string line;
     cout << "1 Add 2 List 3 Sort 4 Find 5 Remove 6 Save 7 Load 0 Exit\n";
     while (getline(cin, line)) {
         try {
+            // разбираем строку команды
             istringstream in(line);
             int cmd;
             if (!(in >> cmd))
@@ -92,17 +99,20 @@ int main() {
                 break;
             }
             if (cmd == 1) {
+                // добавляем новый продукт
                 auto f = readFood(in);
                 endLine(in);
                 foods.push_back(move(f));
                 cout << "Added\n";
             } else if (cmd == 2) {
+                // печатаем записи с индексами
                 endLine(in);
                 for (size_t i = 0; i < foods.size(); ++i) {
                     cout << i << ' ';
                     foods[i]->print();
                 }
             } else if (cmd == 3) {
+                // выбираем поле сортировки
                 int field;
                 if (!(in >> field) || field < 1 || field > 3)
                     throw runtime_error("Field");
@@ -116,6 +126,7 @@ int main() {
                 });
                 cout << "Sorted\n";
             } else if (cmd == 4) {
+                // поиск имени или типа
                 int field;
                 string key;
                 if (!(in >> field >> quoted(key)) || (field != 1 && field != 2))
@@ -130,6 +141,7 @@ int main() {
                 if (!found)
                     cout << "Not found\n";
             } else if (cmd == 5) {
+                // удаляем запись по индексу
                 size_t i;
                 if (!(in >> i))
                     throw runtime_error("Index");
@@ -144,6 +156,7 @@ int main() {
                     throw runtime_error("Path");
                 endLine(in);
                 if (cmd == 6) {
+                    // сохраняем список продуктов
                     ofstream f(path);
                     if (!f)
                         throw runtime_error("Open");
@@ -155,6 +168,7 @@ int main() {
                         throw runtime_error("Write");
                     cout << "Saved\n";
                 } else {
+                    // читаем во временный список
                     ifstream f(path);
                     int n;
                     if (!(f >> n) || n < 0 || n > 10000)
@@ -163,6 +177,7 @@ int main() {
                     for (int i = 0; i < n; ++i)
                         loaded.push_back(readFood(f));
                     endLine(f);
+                    // заменяем список после проверки
                     foods.swap(loaded);
                     cout << "Loaded\n";
                 }

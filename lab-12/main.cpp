@@ -9,6 +9,7 @@ using namespace std;
 const long long INF = 1000000000000LL;
 using Matrix = vector<vector<long long>>;
 using Adj = vector<vector<pair<int, long long>>>;
+// матрицу превращаем в список
 Adj adjacency(const Matrix &a) {
     int n = int(a.size());
     Adj g(n);
@@ -21,6 +22,7 @@ Adj adjacency(const Matrix &a) {
 vector<long long> dijkstra(const Adj &g, int s) {
     int n = int(g.size());
     vector<long long> d(n, INF);
+    // очередь по расстоянию
     priority_queue<pair<long long, int>, vector<pair<long long, int>>,
                    greater<pair<long long, int>>>
         q;
@@ -29,10 +31,12 @@ vector<long long> dijkstra(const Adj &g, int s) {
     while (!q.empty()) {
         auto [dist, v] = q.top();
         q.pop();
+        // пропускаем старую запись
         if (dist != d[v])
             continue;
         for (auto [u, w] : g[v])
             if (d[u] > dist + w) {
+                // сохраняем более короткий путь
                 d[u] = dist + w;
                 q.push({d[u], u});
             }
@@ -41,6 +45,7 @@ vector<long long> dijkstra(const Adj &g, int s) {
 }
 Matrix floyd(Matrix d) {
     int n = int(d.size());
+    // пробуем путь через посредника
     for (int k = 0; k < n; ++k)
         for (int i = 0; i < n; ++i)
             for (int j = 0; j < n; ++j)
@@ -48,18 +53,21 @@ Matrix floyd(Matrix d) {
                     d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
     return d;
 }
+// идём назад по предкам
 void paths(int v, int s, const vector<vector<int>> &p, vector<int> &path, vector<bool> &seen) {
     if (seen[v])
         return;
     seen[v] = true;
     path.push_back(v);
     if (v == s) {
+        // выводим в прямом порядке
         for (auto i = path.rbegin(); i != path.rend(); ++i)
             cout << *i << ' ';
         cout << '\n';
     } else
         for (int u : p[v])
             paths(u, s, p, path, seen);
+    // отменяем текущий шаг
     path.pop_back();
     seen[v] = false;
 }
@@ -69,6 +77,7 @@ void allPaths(const Matrix &a, int s, int t) {
         cout << "No path\n";
         return;
     }
+    // предки кратчайших путей
     vector<vector<int>> p(a.size());
     for (int u = 0; u < int(a.size()); ++u)
         for (int v = 0; v < int(a.size()); ++v)
@@ -79,6 +88,7 @@ void allPaths(const Matrix &a, int s, int t) {
     paths(t, s, p, path, seen);
 }
 int main() {
+    // граф с двумя маршрутами
     Matrix a(4, vector<long long>(4, INF));
     for (int i = 0; i < 4; ++i)
         a[i][i] = 0;
@@ -95,6 +105,7 @@ int main() {
         }
         cout << '\n';
     }
+    // сравниваем два алгоритма
     mt19937 gen(12);
     cout << "n source dijkstra_us floyd_us equal\n";
     for (int n : {10, 20, 50, 100}) {
@@ -112,6 +123,7 @@ int main() {
         auto mid = chrono::steady_clock::now();
         auto f = floyd(g);
         auto end = chrono::steady_clock::now();
+        // сверяем одну строку матрицы
         if (d != f[s])
             return 1;
         cout << n << ' ' << s << ' '

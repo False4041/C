@@ -14,6 +14,7 @@ class Tree {
         Node *r = nullptr;
     };
     Node *root = nullptr;
+    // переключатель режима дерева
     bool avl;
     static int height(Node *p) {
         return p ? p->h : 0;
@@ -21,6 +22,7 @@ class Tree {
     static void fix(Node *p) {
         p->h = 1 + max(height(p->l), height(p->r));
     }
+    // поворачиваем ветку вправо
     static Node *right(Node *p) {
         auto q = p->l;
         p->l = q->r;
@@ -29,6 +31,7 @@ class Tree {
         fix(q);
         return q;
     }
+    // поворачиваем ветку влево
     static Node *left(Node *p) {
         auto q = p->r;
         p->r = q->l;
@@ -37,6 +40,7 @@ class Tree {
         fix(q);
         return q;
     }
+    // выравниваем высоты поддеревьев
     Node *balance(Node *p) {
         if (!p)
             return p;
@@ -44,6 +48,7 @@ class Tree {
         if (!avl)
             return p;
         if (height(p->l) - height(p->r) > 1) {
+            // внутренний поворот при перекосе
             if (height(p->l->r) > height(p->l->l))
                 p->l = left(p->l);
             return right(p);
@@ -55,6 +60,7 @@ class Tree {
         }
         return p;
     }
+    // вставляем и балансируем
     Node *add(Node *p, int x) {
         if (!p)
             return new Node{x};
@@ -77,6 +83,7 @@ class Tree {
                 delete p;
                 return q;
             }
+            // берём следующий ключ
             auto q = p->r;
             while (q->l)
                 q = q->l;
@@ -85,6 +92,7 @@ class Tree {
         }
         return balance(p);
     }
+    // проверяем порядок и баланс
     static bool valid(Node *p, long long lo, long long hi) {
         if (!p)
             return true;
@@ -97,6 +105,7 @@ class Tree {
     explicit Tree(bool b = true) : avl(b) {}
     Tree(const Tree &) = delete;
     Tree &operator=(const Tree &) = delete;
+    // освобождаем узлы через стек
     ~Tree() {
         vector<Node *> s;
         if (root)
@@ -115,6 +124,7 @@ class Tree {
         if (avl)
             root = add(root, x);
         else {
+            // вставляем без поворотов
             Node **p = &root;
             while (*p) {
                 if (x == (*p)->key)
@@ -139,6 +149,7 @@ class Tree {
 };
 class Trie {
     struct Node {
+        // признак целого слова
         bool word = false;
         map<char, unique_ptr<Node>> next;
     };
@@ -153,6 +164,7 @@ class Trie {
         if (p == n.next.end())
             return false;
         bool found = erase(*p->second, s, i + 1);
+        // убираем ненужную ветку
         if (!p->second->word && p->second->next.empty())
             n.next.erase(p);
         return found;
@@ -163,12 +175,14 @@ class Trie {
                 out.push_back(path);
             return;
         }
+        // вопросительный знак заменяет букву
         for (const auto &p : n.next)
             if (s[i] == '?' || s[i] == p.first)
                 match(*p.second, s, i + 1, path + p.first, out);
     }
 
   public:
+    // создаём путь по буквам
     void insert(const string &s) {
         Node *p = &root;
         for (char c : s) {
@@ -179,6 +193,7 @@ class Trie {
         }
         p->word = true;
     }
+    // ищем целое слово
     bool search(const string &s) const {
         auto p = &root;
         for (char c : s) {
@@ -200,6 +215,7 @@ class Trie {
 };
 int main() {
     Tree t;
+    // проверяем баланс после вставок
     vector<int> a{30, 20, 10, 25, 28, 40, 50, 5};
     for (int x : a) {
         t.insert(x);
@@ -212,6 +228,7 @@ int main() {
             return 1;
     }
     cout << "AVL " << t.valid() << ' ' << t.search(25) << '\n';
+    // проверяем маску слов
     Trie tr;
     for (string s : {"cat", "car", "cart", "dog", ""})
         tr.insert(s);
@@ -220,6 +237,7 @@ int main() {
     cout << '\n';
     tr.remove("car");
     cout << tr.search("car") << ' ' << tr.search("cart") << ' ' << tr.search("") << '\n';
+    // сравниваем два дерева
     mt19937 gen(12);
     cout << "n kind avl_insert avl_find bst_insert bst_find\n";
     for (int n : {1000, 5000, 10000})

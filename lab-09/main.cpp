@@ -8,6 +8,7 @@ using namespace std;
 enum Order { Preorder, Inorder, Postorder };
 
 class BST {
+    // ключ и два потомка
     struct Node {
         int key;
         Node *left = nullptr;
@@ -15,9 +16,10 @@ class BST {
     };
     Node *root = nullptr;
     static Node *add(Node *p, int x) {
-        // insert new leaf
+        // создаём новый лист
         if (!p)
             return new Node{x};
+        // меньшие ключи идут влево
         if (x < p->key)
             p->left = add(p->left, x);
         else if (x > p->key)
@@ -33,12 +35,12 @@ class BST {
             p->right = del(p->right, x);
         else {
             if (!p->left || !p->right) {
-                // replace with child
+                // заменяем узел потомком
                 auto q = p->left ? p->left : p->right;
                 delete p;
                 return q;
             }
-            // right subtree minimum
+            // минимум правого поддерева
             auto q = p->right;
             while (q->left)
                 q = q->left;
@@ -47,6 +49,7 @@ class BST {
         }
         return p;
     }
+    // освобождаем детей первыми
     static void clear(Node *p) {
         if (p) {
             clear(p->left);
@@ -54,7 +57,7 @@ class BST {
             delete p;
         }
     }
-    // depth first traversal
+    // меняем порядок вывода узлов
     static void walk(Node *p, Order order) {
         if (!p)
             return;
@@ -67,13 +70,14 @@ class BST {
         if (order == Postorder)
             cout << p->key << ' ';
     }
+    // считаем уровни дерева
     static int height(Node *p) {
         return p ? 1 + max(height(p->left), height(p->right)) : 0;
     }
     static int range(Node *p, int lo, int hi) {
         if (!p)
             return 0;
-        // skip outside branches
+        // пропускаем неподходящие ветки
         if (p->key < lo)
             return range(p->right, lo, hi);
         if (p->key > hi)
@@ -94,6 +98,7 @@ class BST {
     void remove(int x) {
         root = del(root, x);
     }
+    // спускаемся по ключу
     bool search(int x) const {
         auto p = root;
         while (p && p->key != x)
@@ -104,7 +109,7 @@ class BST {
         walk(root, order);
         cout << '\n';
     }
-    // breadth first traversal
+    // обход по уровням
     void levelOrder() const {
         queue<Node *> q;
         if (root)
@@ -120,7 +125,7 @@ class BST {
         }
         cout << '\n';
     }
-    // record search path
+    // запоминаем пройденные узлы
     vector<int> path(int x) const {
         vector<int> v;
         auto p = root;
@@ -141,6 +146,7 @@ class BST {
     int minValue() const {
         if (!root)
             throw out_of_range("Empty");
+        // минимум слева внизу
         auto p = root;
         while (p->left)
             p = p->left;
@@ -149,6 +155,7 @@ class BST {
     int maxValue() const {
         if (!root)
             throw out_of_range("Empty");
+        // максимум справа внизу
         auto p = root;
         while (p->right)
             p = p->right;
@@ -157,10 +164,12 @@ class BST {
 };
 int main() {
     BST tree;
+    // фиксируем случайную последовательность
     mt19937 gen(12);
     for (int i = 0; i < 20; ++i)
         tree.insert(int(gen() % 100));
 
+    // показываем четыре обхода
     cout << "Preorder: ";
     tree.traversal(Preorder);
     cout << "Inorder: ";
@@ -175,6 +184,7 @@ int main() {
     cout << "Path to max:";
     for (int x : tree.path(tree.maxValue()))
         cout << ' ' << x;
+    // удаляем введённый ключ
     cout << "\nRemove: ";
     int key;
     if (!(cin >> key))
