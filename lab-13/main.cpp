@@ -1,24 +1,24 @@
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <algorithm>
-#include <numeric>
-#include <functional>
-#include <cmath>
-#include <chrono>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <queue>  // priority_queue выдаёт ребро с меньшим весом
+#include <algorithm>  // sort упорядочивает рёбра по весу
+#include <numeric>  // iota присваивает каждой вершине свой начальный номер группы
+#include <functional>  // greater даёт очередь с минимальным весом наверху
+#include <cmath>  // isfinite проверяет вес, abs считает модуль разности
+#include <chrono>  // steady_clock используется для замера времени
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
 struct Edge {
     int u, v, id;
     double w;
 };
 struct DSU {
-    // родители и ранги групп
+    // p хранит родителей, r помогает выбирать корень при объединении групп.
     vector<int> p, r;
     explicit DSU(int n) : p(n), r(n) {
         iota(p.begin(), p.end(), 0);
     }
-    // сжимаем путь к корню
+    // После поиска запоминаем корень напрямую, сокращая следующий обход.
     int find(int x) {
         return p[x] == x ? x : p[x] = find(p[x]);
     }
@@ -27,7 +27,7 @@ struct DSU {
         b = find(b);
         if (a == b)
             return false;
-        // объединяем группы по рангу
+        // Прикрепляем группу меньшего ранга к группе большего ранга.
         if (r[a] < r[b])
             swap(a, b);
         p[b] = a;
@@ -42,7 +42,7 @@ pair<double, vector<int>> kruskal(int n, vector<Edge> e, int banned = -1) {
     DSU d(n);
     double sum = 0;
     vector<int> ids;
-    // добавляем рёбра без цикла
+    // Краскал берёт ребро, только если его концы пока в разных группах.
     for (auto x : e)
         if (x.id != banned && d.join(x.u, x.v)) {
             sum += x.w;
@@ -50,7 +50,7 @@ pair<double, vector<int>> kruskal(int n, vector<Edge> e, int banned = -1) {
         }
     return {sum, ids};
 }
-// расширяем остов от вершины
+// Прим берёт самое дешёвое ребро от построенной части к новой вершине.
 pair<double, vector<int>> prim(int n, const vector<Edge> &e) {
     vector<vector<pair<double, int>>> g(n);
     for (auto x : e) {
@@ -58,7 +58,7 @@ pair<double, vector<int>> prim(int n, const vector<Edge> &e) {
         g[x.v].push_back({x.w, x.id});
     }
     vector<bool> seen(n);
-    // дешёвое ребро выходит первым
+    // Очередь ставит ребро с наименьшим весом на вершину.
     priority_queue<pair<double, int>, vector<pair<double, int>>, greater<pair<double, int>>> q;
     double sum = 0;
     vector<int> ids;
@@ -75,7 +75,7 @@ pair<double, vector<int>> prim(int n, const vector<Edge> &e) {
             auto x = e[id];
             if (seen[x.u] && seen[x.v])
                 continue;
-            // выбираем новую вершину
+            // Один конец ребра уже в остове. Добавляем другой конец.
             int v = seen[x.u] ? x.v : x.u;
             seen[v] = true;
             sum += w;
@@ -108,13 +108,13 @@ int main() {
         cout << "kruskal_ns prim_ns\n"
              << chrono::duration_cast<chrono::nanoseconds>(mid - start).count() << ' '
              << chrono::duration_cast<chrono::nanoseconds>(end - mid).count() << '\n';
-        // сравниваем стоимость с допуском
+        // У дробных весов возможна погрешность, поэтому сравниваем с допуском.
         if (abs(sum - p.first) > 1e-8 * max(1.0, abs(sum)))
             throw runtime_error("Mismatch");
         cout << "Cost " << sum << " Prim " << p.first << '\n';
         for (int id : ids)
             cout << e[id].u << ' ' << e[id].v << ' ' << e[id].w << '\n';
-        // проверяем связность графа
+        // У остова для n вершин должно быть n − 1 ребро.
         if (int(ids.size()) != n - 1) {
             cout << "Disconnected\n";
             DSU d(n);
@@ -132,7 +132,7 @@ int main() {
         bool found = false;
         double second = 0;
         vector<int> alt;
-        // исключаем ребро первого остова
+        // По очереди запрещаем рёбра первого остова и ищем самый дешёвый другой.
         for (int id : ids) {
             auto result = kruskal(n, e, id);
             if (int(result.second.size()) == n - 1 && (!found || result.first < second)) {

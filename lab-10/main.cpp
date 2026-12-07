@@ -1,11 +1,11 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <map>
-#include <memory>
-#include <algorithm>
-#include <random>
-#include <chrono>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <string>  // string хранит текстовые строки
+#include <map>  // map связывает символ со следующим узлом Trie
+#include <memory>  // unique_ptr владеет объектом и удаляет его автоматически
+#include <algorithm>  // max считает высоту, shuffle перемешивает ключи
+#include <random>  // mt19937 генерирует числа для примеров
+#include <chrono>  // steady_clock используется для замера времени
 using namespace std;
 class Tree {
     struct Node {
@@ -14,7 +14,7 @@ class Tree {
         Node *r = nullptr;
     };
     Node *root = nullptr;
-    // переключатель режима дерева
+    // Флаг avl включает повороты. Без них получается обычное дерево поиска.
     bool avl;
     static int height(Node *p) {
         return p ? p->h : 0;
@@ -22,7 +22,7 @@ class Tree {
     static void fix(Node *p) {
         p->h = 1 + max(height(p->l), height(p->r));
     }
-    // поворачиваем ветку вправо
+    // При правом повороте левый потомок становится корнем этой ветки.
     static Node *right(Node *p) {
         auto q = p->l;
         p->l = q->r;
@@ -31,7 +31,7 @@ class Tree {
         fix(q);
         return q;
     }
-    // поворачиваем ветку влево
+    // При левом повороте правый потомок становится корнем этой ветки.
     static Node *left(Node *p) {
         auto q = p->r;
         p->r = q->l;
@@ -40,7 +40,7 @@ class Tree {
         fix(q);
         return q;
     }
-    // выравниваем высоты поддеревьев
+    // Если высоты отличаются больше чем на единицу, поворачиваем ветку.
     Node *balance(Node *p) {
         if (!p)
             return p;
@@ -48,7 +48,7 @@ class Tree {
         if (!avl)
             return p;
         if (height(p->l) - height(p->r) > 1) {
-            // внутренний поворот при перекосе
+            // Если у левого потомка выше правая ветка, сначала поворачиваем потомка влево.
             if (height(p->l->r) > height(p->l->l))
                 p->l = left(p->l);
             return right(p);
@@ -92,7 +92,7 @@ class Tree {
         }
         return balance(p);
     }
-    // проверяем порядок и баланс
+    // Проверяем границы ключей, высоту узла и разницу высот детей.
     static bool valid(Node *p, long long lo, long long hi) {
         if (!p)
             return true;
@@ -124,7 +124,7 @@ class Tree {
         if (avl)
             root = add(root, x);
         else {
-            // вставляем без поворотов
+            // p хранит адрес указателя на узел. Через него записываем новый узел.
             Node **p = &root;
             while (*p) {
                 if (x == (*p)->key)
@@ -149,7 +149,7 @@ class Tree {
 };
 class Trie {
     struct Node {
-        // признак целого слова
+        // Флаг word отмечает конец сохранённого слова, даже если дальше есть буквы.
         bool word = false;
         map<char, unique_ptr<Node>> next;
     };
@@ -164,7 +164,7 @@ class Trie {
         if (p == n.next.end())
             return false;
         bool found = erase(*p->second, s, i + 1);
-        // убираем ненужную ветку
+        // Удаляем узел, когда он больше не завершает слово и у него нет детей.
         if (!p->second->word && p->second->next.empty())
             n.next.erase(p);
         return found;
@@ -175,14 +175,14 @@ class Trie {
                 out.push_back(path);
             return;
         }
-        // вопросительный знак заменяет букву
+        // Знак ? подходит к одному любому символу, остальные символы сравниваем.
         for (const auto &p : n.next)
             if (s[i] == '?' || s[i] == p.first)
                 match(*p.second, s, i + 1, path + p.first, out);
     }
 
   public:
-    // создаём путь по буквам
+    // Для каждой буквы спускаемся по существующей ветке либо создаём новую.
     void insert(const string &s) {
         Node *p = &root;
         for (char c : s) {
@@ -237,7 +237,7 @@ int main() {
     cout << '\n';
     tr.remove("car");
     cout << tr.search("car") << ' ' << tr.search("cart") << ' ' << tr.search("") << '\n';
-    // сравниваем два дерева
+    // Замеряем вставку и поиск на одинаковых случайных и отсортированных ключах.
     mt19937 gen(12);
     cout << "n kind avl_insert avl_find bst_insert bst_find\n";
     for (int n : {1000, 5000, 10000})

@@ -1,13 +1,13 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <memory>
-#include <fstream>
-#include <sstream>
-#include <iomanip>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <string>  // string хранит текстовые строки
+#include <memory>  // unique_ptr владеет объектом и удаляет его автоматически
+#include <fstream>  // ifstream читает файл, ofstream записывает
+#include <sstream>  // istringstream позволяет читать поля из строки
+#include <iomanip>  // quoted сохраняет строки с пробелами в кавычках
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
-// общие поля событий
+// Event задаёт общие поля встречи и напоминания. Сам Event абстрактный.
 class Event {
   protected:
     string name;
@@ -20,7 +20,7 @@ class Event {
             throw invalid_argument("Event");
     }
     virtual ~Event() = default;
-    // тип определяет потомок
+    // Каждый потомок определяет kind и extra. Напоминание также переопределяет due.
     virtual string kind() const = 0;
     virtual string extra() const = 0;
     virtual bool due(int, int) const {
@@ -29,7 +29,7 @@ class Event {
     void add(string p) {
         if (p.empty())
             throw invalid_argument("Name");
-        // исключаем повтор участника
+        // Если имя уже есть, выходим без повторного добавления.
         for (auto &s : people)
             if (s == p)
                 return;
@@ -41,7 +41,7 @@ class Event {
             cout << ' ' << p;
         cout << '\n';
     }
-    // записываем событие в файл
+    // Сохраняем тип, время, дополнительные данные и список участников.
     void save(ostream &out) const {
         out << kind() << ' ' << quoted(name) << ' ' << day << ' ' << minute << ' '
             << quoted(extra()) << ' ' << people.size();
@@ -87,14 +87,14 @@ class Reminder : public Event {
     bool due(int d, int m) const override {
         // переводим дни в минуты
         int now = (d - 1) * 1440 + m, start = (day - 1) * 1440 + minute;
-        // проверяем окно напоминания
+        // Напоминание активно от момента start − lead до начала события.
         return now >= start - lead && now <= start;
     }
     void print() const override {
         Event::print();
     }
 };
-// создаём событие по типу
+// Читаем тип и поля записи, затем создаём Meeting или Reminder.
 unique_ptr<Event> readEvent(istream &in) {
     string type, name, extra;
     int day, minute, count;
@@ -121,20 +121,20 @@ unique_ptr<Event> readEvent(istream &in) {
     }
     return e;
 }
-// проверяем конец строки
+// Пропускаем пробелы. Если остались другие символы, это лишний ввод.
 void endLine(istream &in) {
     in >> ws;
     if (!in.eof())
         throw runtime_error("Extra input");
 }
 int main() {
-    // общий список событий
+    // Один вектор указателей Event хранит встречи и напоминания.
     vector<unique_ptr<Event>> events;
     string line;
     cout << "1 Add 2 List 3 Remove 4 Save 5 Load 6 Due 7 Person 0 Exit\n";
     while (getline(cin, line)) {
         try {
-            // разбираем строку команды
+            // Первое число выбирает действие, дальше читаем его аргументы.
             istringstream in(line);
             int cmd;
             if (!(in >> cmd))
@@ -184,7 +184,7 @@ int main() {
                         throw runtime_error("Write");
                     cout << "Saved\n";
                 } else {
-                    // загружаем во временный список
+                    // Читаем все события отдельно и меняем текущий список только после проверки.
                     ifstream f(path);
                     int n;
                     if (!(f >> n) || n < 0 || n > 10000)
@@ -197,7 +197,7 @@ int main() {
                     cout << "Loaded\n";
                 }
             } else if (cmd == 6) {
-                // ищем активные напоминания
+                // Вызываем due у каждого события на введённое время.
                 int d, m;
                 if (!(in >> d >> m) || d < 1 || d > 31 || m < 0 || m >= 1440)
                     throw runtime_error("Time");

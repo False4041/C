@@ -1,18 +1,18 @@
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <stack>
-#include <algorithm>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <queue>  // queue выдаёт вершины в порядке добавления для BFS
+#include <stack>  // stack выдаёт последнюю добавленную вершину для DFS
+#include <algorithm>  // reverse разворачивает путь, max_element ищет максимум
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
 class Graph {
-    // матрица направленных рёбер
+    // a[u][v] равно 1, если есть ребро из u в v.
     vector<vector<int>> a;
     void check(int v) const {
         if (v < 0 || v >= int(a.size()))
             throw out_of_range("Vertex");
     }
-    // рекурсивно обходим соседей
+    // DFS отмечает вершину и сразу уходит вглубь по непосещённым соседям.
     void dfs(int v, vector<bool> &seen) const {
         seen[v] = true;
         cout << v << ' ';
@@ -40,10 +40,10 @@ class Graph {
             cout << '\n';
         }
     }
-    // обходим граф очередью
+    // BFS извлекает вершины из начала очереди и добавляет соседей в конец.
     vector<int> bfs(int s, vector<int> &parent, bool show = false) const {
         check(s);
-        // отмечаем непосещённые вершины
+        // Расстояние -1 означает, что вершину из старта ещё не нашли.
         vector<int> d(a.size(), -1);
         parent.assign(a.size(), -1);
         queue<int> q;
@@ -56,7 +56,7 @@ class Graph {
                 cout << v << ' ';
             for (int u = 0; u < int(a.size()); ++u)
                 if (a[v][u] && d[u] < 0) {
-                    // запоминаем расстояние и предка
+                    // При первом посещении записываем длину пути в рёбрах и предыдущую вершину.
                     d[u] = d[v] + 1;
                     parent[u] = v;
                     q.push(u);
@@ -85,7 +85,7 @@ class Graph {
                 continue;
             seen[v] = true;
             cout << v << ' ';
-            // соседи в обратном порядке
+            // Кладём больших соседей первыми, чтобы меньшие оказались сверху стека.
             for (int u = int(a.size()) - 1; u >= 0; --u)
                 if (a[v][u] && !seen[u])
                     q.push(u);
@@ -104,7 +104,7 @@ class Graph {
                     int v = q.front();
                     q.pop();
                     cout << v << ' ';
-                    // учитываем оба направления
+                    // Для слабой связности достаточно ребра v → u или u → v.
                     for (int u = 0; u < int(a.size()); ++u)
                         if ((a[v][u] || a[u][v]) && !seen[u]) {
                             seen[u] = true;
@@ -124,7 +124,7 @@ class Graph {
             return;
         }
         vector<int> v;
-        // идём назад по предкам
+        // От конца пути идём к началу по p, затем разворачиваем список.
         for (int u = t; u != -1; u = p[u])
             v.push_back(u);
         reverse(v.begin(), v.end());
@@ -138,14 +138,14 @@ class Graph {
             return;
         }
         vector<int> p;
-        // оценка двумя обходами
+        // Берём дальнюю вершину после первого BFS и запускаем из неё второй.
         auto d = bfs(0, p);
         int v = int(max_element(d.begin(), d.end()) - d.begin());
         d = bfs(v, p);
         cout << "Two BFS " << *max_element(d.begin(), d.end()) << '\n';
         int best = 0;
         bool disconnected = false;
-        // перебираем все старты
+        // Точный расчёт сравнивает конечные расстояния от каждой вершины.
         for (int s = 0; s < int(a.size()); ++s) {
             d = bfs(s, p);
             for (int x : d) {

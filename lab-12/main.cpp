@@ -1,15 +1,15 @@
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <algorithm>
-#include <random>
-#include <chrono>
-#include <functional>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <queue>  // priority_queue выбирает ближайшую вершину
+#include <algorithm>  // min оставляет более короткое расстояние
+#include <random>  // mt19937 генерирует числа для примеров
+#include <chrono>  // steady_clock используется для замера времени
+#include <functional>  // greater ставит меньшие расстояния выше в очереди
 using namespace std;
 const long long INF = 1000000000000LL;
 using Matrix = vector<vector<long long>>;
 using Adj = vector<vector<pair<int, long long>>>;
-// матрицу превращаем в список
+// Из матрицы берём существующие рёбра и сохраняем для каждой вершины соседей.
 Adj adjacency(const Matrix &a) {
     int n = int(a.size());
     Adj g(n);
@@ -22,7 +22,7 @@ Adj adjacency(const Matrix &a) {
 vector<long long> dijkstra(const Adj &g, int s) {
     int n = int(g.size());
     vector<long long> d(n, INF);
-    // очередь по расстоянию
+    // В очереди пары «расстояние, вершина». Первой выходит пара с меньшим расстоянием.
     priority_queue<pair<long long, int>, vector<pair<long long, int>>,
                    greater<pair<long long, int>>>
         q;
@@ -31,12 +31,12 @@ vector<long long> dijkstra(const Adj &g, int s) {
     while (!q.empty()) {
         auto [dist, v] = q.top();
         q.pop();
-        // пропускаем старую запись
+        // Если расстояние уже улучшили, старая запись в очереди больше не нужна.
         if (dist != d[v])
             continue;
         for (auto [u, w] : g[v])
             if (d[u] > dist + w) {
-                // сохраняем более короткий путь
+                // Проверяем путь через v. При улучшении обновляем расстояние до соседа u.
                 d[u] = dist + w;
                 q.push({d[u], u});
             }
@@ -45,7 +45,7 @@ vector<long long> dijkstra(const Adj &g, int s) {
 }
 Matrix floyd(Matrix d) {
     int n = int(d.size());
-    // пробуем путь через посредника
+    // Для пары i и j сравниваем прежний путь с маршрутом через k.
     for (int k = 0; k < n; ++k)
         for (int i = 0; i < n; ++i)
             for (int j = 0; j < n; ++j)
@@ -53,7 +53,7 @@ Matrix floyd(Matrix d) {
                     d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
     return d;
 }
-// идём назад по предкам
+// Рекурсивно перебираем маршруты от цели обратно к стартовой вершине.
 void paths(int v, int s, const vector<vector<int>> &p, vector<int> &path, vector<bool> &seen) {
     if (seen[v])
         return;
@@ -67,7 +67,7 @@ void paths(int v, int s, const vector<vector<int>> &p, vector<int> &path, vector
     } else
         for (int u : p[v])
             paths(u, s, p, path, seen);
-    // отменяем текущий шаг
+    // Удаляем вершину и её отметку, чтобы использовать её в другом маршруте.
     path.pop_back();
     seen[v] = false;
 }
@@ -77,7 +77,7 @@ void allPaths(const Matrix &a, int s, int t) {
         cout << "No path\n";
         return;
     }
-    // предки кратчайших путей
+    // Ребро u → v подходит, если расстояние до u плюс вес равно расстоянию до v.
     vector<vector<int>> p(a.size());
     for (int u = 0; u < int(a.size()); ++u)
         for (int v = 0; v < int(a.size()); ++v)
@@ -123,7 +123,7 @@ int main() {
         auto mid = chrono::steady_clock::now();
         auto f = floyd(g);
         auto end = chrono::steady_clock::now();
-        // сверяем одну строку матрицы
+        // Сравниваем результат Дейкстры с расстояниями Флойда из того же старта.
         if (d != f[s])
             return 1;
         cout << n << ' ' << s << ' '

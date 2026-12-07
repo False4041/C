@@ -1,15 +1,15 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <memory>
-#include <fstream>
-#include <sstream>
-#include <iomanip>
-#include <algorithm>
-#include <cmath>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <string>  // string хранит текстовые строки
+#include <memory>  // unique_ptr владеет объектом и удаляет его автоматически
+#include <fstream>  // ifstream читает файл, ofstream записывает
+#include <sstream>  // istringstream позволяет читать поля из строки
+#include <iomanip>  // quoted работает с кавычками, setprecision задаёт точность вывода
+#include <algorithm>  // stable_sort сохраняет порядок записей с равными ключами
+#include <cmath>  // isfinite отсекает бесконечность и NaN
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
-// общие поля продуктов
+// Food хранит имя, калорийность, цену и вес для всех видов продуктов.
 class Food {
   public:
     string name;
@@ -19,14 +19,14 @@ class Food {
             throw invalid_argument("Value");
     }
     virtual ~Food() = default;
-    // тип определяет потомок
+    // Fruit, Vegetable и Meat возвращают свой тип через виртуальный метод.
     virtual string type() const = 0;
     virtual void print() const = 0;
     void row() const {
         cout << type() << ' ' << quoted(name) << ' ' << calories << ' ' << price << ' ' << weight
              << '\n';
     }
-    // сохраняем поля записи
+    // Записываем тип, имя в кавычках и числа, чтобы потом восстановить объект.
     void save(ostream &out) const {
         out << type() << ' ' << quoted(name) << ' ' << setprecision(17) << calories << ' ' << price
             << ' ' << weight << '\n';
@@ -62,7 +62,7 @@ class Meat : public Food {
         row();
     }
 };
-// создаём продукт по типу
+// По полю type выбираем, какой производный объект создать.
 unique_ptr<Food> readFood(istream &in) {
     string type, name;
     double c, p, w;
@@ -76,20 +76,20 @@ unique_ptr<Food> readFood(istream &in) {
         return make_unique<Meat>(name, c, p, w);
     throw runtime_error("Type");
 }
-// проверяем конец строки
+// Пропускаем пробелы и проверяем, что после команды больше нет аргументов.
 void endLine(istream &in) {
     in >> ws;
     if (!in.eof())
         throw runtime_error("Extra input");
 }
 int main() {
-    // общий список продуктов
+    // В одном векторе указателей Food хранятся разные виды продуктов.
     vector<unique_ptr<Food>> foods;
     string line;
     cout << "1 Add 2 List 3 Sort 4 Find 5 Remove 6 Save 7 Load 0 Exit\n";
     while (getline(cin, line)) {
         try {
-            // разбираем строку команды
+            // Первое число выбирает действие, дальше читаем его аргументы.
             istringstream in(line);
             int cmd;
             if (!(in >> cmd))
@@ -112,7 +112,7 @@ int main() {
                     foods[i]->print();
                 }
             } else if (cmd == 3) {
-                // выбираем поле сортировки
+                // Поле 1 сортирует по калориям, 2 по цене, 3 по весу.
                 int field;
                 if (!(in >> field) || field < 1 || field > 3)
                     throw runtime_error("Field");
@@ -126,7 +126,7 @@ int main() {
                 });
                 cout << "Sorted\n";
             } else if (cmd == 4) {
-                // поиск имени или типа
+                // По имени ищем подстроку, по типу проверяем полное совпадение.
                 int field;
                 string key;
                 if (!(in >> field >> quoted(key)) || (field != 1 && field != 2))
@@ -168,7 +168,7 @@ int main() {
                         throw runtime_error("Write");
                     cout << "Saved\n";
                 } else {
-                    // читаем во временный список
+                    // Сначала читаем количество строк, затем создаём продукты по одной записи.
                     ifstream f(path);
                     int n;
                     if (!(f >> n) || n < 0 || n > 10000)
@@ -177,7 +177,7 @@ int main() {
                     for (int i = 0; i < n; ++i)
                         loaded.push_back(readFood(f));
                     endLine(f);
-                    // заменяем список после проверки
+                    // Меняем текущий список, только когда проверили все записи файла.
                     foods.swap(loaded);
                     cout << "Loaded\n";
                 }

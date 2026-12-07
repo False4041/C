@@ -1,15 +1,15 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <algorithm>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <string>  // string хранит текстовые строки
+#include <algorithm>  // max выбирает лучший результат, reverse разворачивает ответ
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
-// лучшие значения по вместимости
+// d[c] хранит максимальную ценность предметов, которые помещаются при вместимости c.
 vector<int> row(const vector<int> &w, const vector<int> &v, int n, int cap) {
     vector<int> d(cap + 1);
     // обрабатываем предметы по очереди
     for (int i = 0; i < n; ++i)
-        // идём от большой вместимости
+        // Идём справа налево, чтобы один предмет не попал в рюкзак дважды.
         for (int c = cap; c >= w[i]; --c)
             d[c] = max(d[c], d[c - w[i]] + v[i]);
     return d;
@@ -17,7 +17,7 @@ vector<int> row(const vector<int> &w, const vector<int> &v, int n, int cap) {
 int best(const vector<int> &w, const vector<int> &v, int n, int cap) {
     return row(w, v, n, cap)[cap];
 }
-// перебираем оптимальные наборы
+// Пробуем обе ветки, когда и выбор, и пропуск предмета сохраняют оптимум.
 void sets(const vector<int> &w, const vector<int> &v, int n, int cap, int value,
           vector<int> &chosen) {
     if (!n) {
@@ -30,10 +30,10 @@ void sets(const vector<int> &w, const vector<int> &v, int n, int cap, int value,
         }
         return;
     }
-    // оптимум без последнего предмета
+    // Пропускаем последний предмет, если прежнюю ценность можно набрать без него.
     if (best(w, v, n - 1, cap) == value)
         sets(w, v, n - 1, cap, value, chosen);
-    // оптимум с последним предметом
+    // Берём предмет, если он помещается и оставшиеся предметы дополняют оптимум.
     if (w[n - 1] <= cap && best(w, v, n - 1, cap - w[n - 1]) + v[n - 1] == value) {
         chosen.push_back(n);
         sets(w, v, n - 1, cap - w[n - 1], value - v[n - 1], chosen);
@@ -68,15 +68,15 @@ int main() {
         if (!getline(cin, a) || !getline(cin, b) || a.size() > 1000 || b.size() > 1000)
             throw runtime_error("Text");
         int x = int(a.size()), y = int(b.size());
-        // отдельные таблицы длин
+        // d хранит длины общих подпоследовательностей, c — длины общих концов без пропусков.
         vector<vector<int>> d(x + 1, vector<int>(y + 1)), c = d;
         int len = 0, end = 0;
         for (int i = 1; i <= x; ++i)
             for (int j = 1; j <= y; ++j) {
-                // длина общей подпоследовательности
+                // Совпадение добавляет один к диагонали. Иначе выбираем максимум сверху и слева.
                 d[i][j] =
                     a[i - 1] == b[j - 1] ? d[i - 1][j - 1] + 1 : max(d[i - 1][j], d[i][j - 1]);
-                // длина непрерывного совпадения
+                // При совпадении продлеваем общий отрезок, заканчивающийся здесь.
                 if (a[i - 1] == b[j - 1]) {
                     c[i][j] = c[i - 1][j - 1] + 1;
                     if (c[i][j] > len) {
@@ -91,7 +91,7 @@ int main() {
                 cout << d[r][col] << ' ';
             cout << '\n';
         }
-        // восстанавливаем результат с конца
+        // Идём от правого нижнего угла таблицы и собираем совпавшие символы.
         string lcs;
         int i = x, j = y;
         while (i && j) {

@@ -1,15 +1,16 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <deque>
-#include <algorithm>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <string>  // string хранит текстовые строки
+#include <vector>  // vector хранит массив переменного размера
+#include <deque>  // deque хранит символы текста для циклического сдвига
+#include <algorithm>  // max запоминает максимум, rotate сдвигает символы по кругу
 using namespace std;
-// считаем длины совпавших префиксов
+// p[i] хранит длину самого длинного совпадения начала и конца s[0..i].
+// Совпадение должно быть короче всего отрезка.
 vector<int> prefix(const string &s) {
     vector<int> p(s.size());
     for (int i = 1; i < int(s.size()); ++i) {
         int j = p[i - 1];
-        // отступаем к меньшему префиксу
+        // При несовпадении p[j − 1] даёт следующий более короткий кандидат.
         while (j && s[i] != s[j])
             j = p[j - 1];
         if (s[i] == s[j])
@@ -36,19 +37,20 @@ int main() {
     for (int x : p)
         cout << x << ' ';
     cout << "\nPositions ";
-    // поиск вхождений по префиксам
+    // j считает, сколько символов образца совпало с концом прочитанного текста.
     int j = 0, longest = 0, last = 0;
     for (int i = 0; i < int(text.size()); ++i) {
         while (j && text[i] != pattern[j])
             j = p[j - 1];
         if (text[i] == pattern[j])
             ++j;
-        // запоминаем длины совпадений
+        // longest обновляет максимум, last хранит совпадение у текущего конца.
         longest = max(longest, j);
         last = j;
         if (j == int(pattern.size())) {
+            // i указывает на конец совпадения. Начало на j − 1 позиций левее.
             cout << i - j + 1 << ' ';
-            // сохраняем перекрывающийся префикс
+            // После полного совпадения сохраняем общий префикс, чтобы найти перекрытия.
             j = p[j - 1];
         }
     }
@@ -63,9 +65,9 @@ int main() {
     deque<char> d(text.begin(), text.end());
     if (!d.empty()) {
         long long n = static_cast<long long>(d.size());
-        // приводим сдвиг к диапазону
+        // Остаток переводит любой сдвиг, даже отрицательный, в диапазон от 0 до n − 1.
         shift = (shift % n + n) % n;
-        // переносим начало в конец
+        // rotate переносит первые shift символов в конец текста.
         rotate(d.begin(), d.begin() + shift, d.end());
     }
     cout << "Rotated ";

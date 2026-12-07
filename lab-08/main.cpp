@@ -1,15 +1,15 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <chrono>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит ячейки таблицы и числа для поиска
+#include <string>  // string хранит текстовые строки
+#include <chrono>  // steady_clock используется для замера времени
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
 struct Student {
     string name;
     int grade = 0;
 };
 class HashTable {
-    // состояния ячейки таблицы
+    // Ячейка бывает пустой, занятой или помеченной после удаления.
     enum State { Empty, Filled, Deleted };
     struct Slot {
         int key = 0;
@@ -21,15 +21,15 @@ class HashTable {
     size_t hash(int key) const {
         auto size = static_cast<long long>(slots.size());
         auto index = key % size;
-        // исправляем отрицательный остаток
+        // Для отрицательного ключа прибавляем размер, чтобы получить допустимый индекс.
         return static_cast<size_t>(index < 0 ? index + size : index);
     }
-    // проверяем соседние ячейки
+    // При коллизии проверяем следующие ячейки, в конце возвращаемся к началу.
     size_t findIndex(int key) const {
         size_t index = hash(key);
         for (size_t i = 0; i < slots.size(); ++i) {
             const auto &slot = slots[index];
-            // пустая ячейка завершает поиск
+            // У пустой ячейки останавливаемся, а удалённую пропускаем.
             if (slot.state == Empty)
                 break;
             if (slot.state == Filled && slot.key == key)
@@ -46,13 +46,13 @@ class HashTable {
     }
     void put(int key, const Student &value) {
         size_t index = findIndex(key);
-        // обновляем существующую запись
+        // Если ключ уже есть, меняем данные студента в той же ячейке.
         if (index != slots.size()) {
             slots[index].value = value;
             return;
         }
         index = hash(key);
-        // ищем свободную ячейку
+        // Для нового ключа подходит пустая или ранее удалённая ячейка.
         for (size_t i = 0; i < slots.size(); ++i) {
             if (slots[index].state != Filled) {
                 slots[index] = {key, value, Filled};
@@ -71,12 +71,12 @@ class HashTable {
         size_t index = findIndex(key);
         if (index == slots.size())
             return false;
-        // отмечаем ячейку удалённой
+        // Пометка Deleted позволяет искать другие ключи дальше по цепочке.
         slots[index].state = Deleted;
         return true;
     }
 };
-// поиск границы совпадений
+// При upper ищем первое число больше x, иначе первое число не меньше x.
 int bound(const vector<int> &a, int x, bool upper) {
     int l = 0, r = int(a.size());
     while (l < r) {
@@ -90,12 +90,12 @@ int bound(const vector<int> &a, int x, bool upper) {
     return l;
 }
 int count(const vector<int> &a, int x) {
-    // разность границ совпадений
+    // Вычитаем индексы границ, чтобы получить число одинаковых значений.
     return bound(a, x, true) - bound(a, x, false);
 }
 int main() {
     cout << "Count: " << count({1, 2, 2, 2, 5}, 2) << ' ' << count({}, 2) << '\n';
-    // проверяем коллизии ключей
+    // Ключи 1, 4 и -2 начинают поиск с одной ячейки.
     HashTable h(3);
     h.put(1, {"Ann", 5});
     h.put(4, {"Bob", 4});
@@ -109,7 +109,7 @@ int main() {
     for (int n : {1000, 10000, 100000}) {
         vector<int> a(n);
         HashTable t(2 * n + 1);
-        // одинаковые ключи для замеров
+        // Кладём чётные ключи в обе структуры, затем ищем и чётные, и нечётные.
         for (int i = 0; i < n; ++i) {
             a[i] = 2 * i;
             t.put(2 * i, {"S", i % 6});

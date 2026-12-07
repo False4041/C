@@ -1,14 +1,14 @@
-#include <iostream>
-#include <vector>
-#include <queue>
-#include <random>
-#include <algorithm>
-#include <stdexcept>
+#include <iostream>  // cin читает ввод, cout печатает результат
+#include <vector>  // vector хранит массив переменного размера
+#include <queue>  // queue хранит узлы для обхода по уровням
+#include <random>  // mt19937 генерирует числа для примеров
+#include <algorithm>  // max выбирает большую высоту поддерева
+#include <stdexcept>  // классы исключений для неверных данных
 using namespace std;
 enum Order { Preorder, Inorder, Postorder };
 
 class BST {
-    // ключ и два потомка
+    // В узле есть ключ и указатели на левое и правое поддеревья.
     struct Node {
         int key;
         Node *left = nullptr;
@@ -16,10 +16,10 @@ class BST {
     };
     Node *root = nullptr;
     static Node *add(Node *p, int x) {
-        // создаём новый лист
+        // Пустой указатель означает, что здесь можно создать новый узел.
         if (!p)
             return new Node{x};
-        // меньшие ключи идут влево
+        // Влево идут меньшие ключи, вправо — большие. Повторы пропускаем.
         if (x < p->key)
             p->left = add(p->left, x);
         else if (x > p->key)
@@ -35,12 +35,12 @@ class BST {
             p->right = del(p->right, x);
         else {
             if (!p->left || !p->right) {
-                // заменяем узел потомком
+                // При удалении листа возвращаем nullptr, при одном потомке — его адрес.
                 auto q = p->left ? p->left : p->right;
                 delete p;
                 return q;
             }
-            // минимум правого поддерева
+            // Для двух потомков берём самый маленький ключ справа вместо удаляемого.
             auto q = p->right;
             while (q->left)
                 q = q->left;
@@ -57,7 +57,7 @@ class BST {
             delete p;
         }
     }
-    // меняем порядок вывода узлов
+    // Ключ печатается до обхода детей, между ними или после них.
     static void walk(Node *p, Order order) {
         if (!p)
             return;
@@ -70,14 +70,14 @@ class BST {
         if (order == Postorder)
             cout << p->key << ' ';
     }
-    // считаем уровни дерева
+    // Высота узла равна единице плюс высота большего поддерева.
     static int height(Node *p) {
         return p ? 1 + max(height(p->left), height(p->right)) : 0;
     }
     static int range(Node *p, int lo, int hi) {
         if (!p)
             return 0;
-        // пропускаем неподходящие ветки
+        // Если ключ ниже нижней границы, подходящие значения могут быть только справа.
         if (p->key < lo)
             return range(p->right, lo, hi);
         if (p->key > hi)
@@ -98,7 +98,7 @@ class BST {
     void remove(int x) {
         root = del(root, x);
     }
-    // спускаемся по ключу
+    // Сравниваем x с ключом текущего узла и выбираем одну ветку.
     bool search(int x) const {
         auto p = root;
         while (p && p->key != x)
@@ -109,7 +109,7 @@ class BST {
         walk(root, order);
         cout << '\n';
     }
-    // обход по уровням
+    // Помещаем детей в конец очереди, чтобы обработать их после текущего уровня.
     void levelOrder() const {
         queue<Node *> q;
         if (root)
@@ -125,7 +125,7 @@ class BST {
         }
         cout << '\n';
     }
-    // запоминаем пройденные узлы
+    // Сохраняем ключи от корня до цели. Если цели нет, возвращаем пустой путь.
     vector<int> path(int x) const {
         vector<int> v;
         auto p = root;
