@@ -1,44 +1,45 @@
-#include <algorithm>
-#include <chrono>
-#include <iostream>
-#include <random>
-#include <vector>
+#include <algorithm>  // sort создаёт эталон для проверки
+#include <chrono>     // steady_clock измеряет время сортировки
+#include <iostream>   // cout печатает отсортированные числа и замеры
+#include <random>     // mt19937 наполняет тестовые массивы
+#include <vector>     // vector хранит числа для сортировки
 
 void quickSort(std::vector<int>& values, int left, int right) {
-    // пустой или одиночный отрезок
+    // Пустой отрезок или одно число уже считаются отсортированными.
     if (left >= right)
         return;
 
-    // опорный элемент посередине
+    // Берём значение из середины отрезка как опорное.
     int pivot = values[left + (right - left) / 2];
-    int less = left;
-    int current = left;
-    int greater = right;
+    int less = left;      // Начало группы равных опорному.
+    int current = left;   // Первый ещё не проверенный элемент.
+    int greater = right;  // Последний ещё не проверенный элемент.
 
-    // делим на три группы
+    // Собираем меньшие слева, равные в середине, большие справа.
     while (current <= greater) {
         if (values[current] < pivot) {
-            // расширяем левую группу
+            // Ставим маленькое число сразу после уже собранных маленьких.
             std::swap(values[less], values[current]);
             ++less;
             ++current;
         } else if (values[current] > pivot) {
-            // отправляем большие вправо
+            // Переносим большое число на правый край непроверенного отрезка.
             std::swap(values[current], values[greater]);
-            // текущий индекс не сдвигаем
+            // На current пришло непроверенное число. В следующем круге проверим его.
             --greater;
         } else {
+            // Равное число оставляем в средней группе и идём дальше.
             ++current;
         }
     }
 
-    // пропускаем равные элементы
+    // Средняя группа готова. Рекурсивно сортируем только края.
     quickSort(values, left, less - 1);
     quickSort(values, greater + 1, right);
 }
 
 int main() {
-    // пример с повторами
+    // На коротком примере видно, куда попадают повторяющиеся числа.
     std::vector<int> sample = {4, 2, 4, 1, 3, 4, 2};
     quickSort(sample, 0, static_cast<int>(sample.size()) - 1);
     std::cout << "Sorted: ";
@@ -50,7 +51,7 @@ int main() {
 
     for (int n : {100, 1000, 10000}) {
         std::cout << n;
-        // меняем частоту повторов
+        // Во втором наборе только пять возможных значений, поэтому больше повторов.
         for (int distinct : {100000, 5}) {
             std::vector<int> values(n);
             for (int& value : values)
@@ -58,7 +59,7 @@ int main() {
             auto expected = values;
             std::sort(expected.begin(), expected.end());
 
-            // замер только сортировки
+            // Засекаем только quickSort. Подготовка и проверка идут отдельно.
             auto start = std::chrono::steady_clock::now();
             quickSort(values, 0, n - 1);
             auto elapsed = std::chrono::steady_clock::now() - start;
